@@ -93,3 +93,41 @@ html:not(.english-dim) .kh-en-category-children a:hover { background: #f5f1e9; c
 html.english-dim .kh-en-desktop-category .kh-en-category-children { background: #242424; color: #f5f5f5; border-color: #383838; border-top-color: #c89846; }
 html.english-dim .kh-en-category-children a { color: #f5f5f5; }
 html.english-dim .kh-en-category-children a:hover { background: #303030; color: #d6aa60; }
+
+/* Premium dropdown animation */
+.kh-en-desktop-category > .kh-en-category-children {
+ display: block;
+ opacity: 0;
+ visibility: hidden;
+ pointer-events: none;
+ transform: translateY(-6px);
+ transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+ max-height: min(480px, 60vh);
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ border-radius: 0 0 6px 6px;
+}
+.kh-en-desktop-category > .kh-en-category-children.is-expanded {
+ opacity: 1;
+ visibility: visible;
+ pointer-events: auto;
+ transform: translateY(0);
+}
+.kh-en-category-toggle svg {
+ transition: transform 180ms ease;
+}
+.kh-en-category-toggle[aria-expanded=true] svg {
+ transform: rotate(180deg);
+}
+.kh-en-category-children > a:focus:not(:focus-visible) {
+ outline: none;
+}
+.kh-en-category-children > a:focus-visible {
+ outline: 2px solid #b58b43;
+ outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+ .kh-en-category-children, .kh-en-category-toggle svg {
+ transition: none !important;
+ }
+}
