@@ -1,18 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import EnglishCategoryNav from "./EnglishCategoryNav";
+import "./english-category-nav.css";
 import MaldivesDateTime from "./MaldivesDateTime";
 
-const navItems = [
-  { href: "/en", label: "Home" },
-  { href: "/en/latest-news", label: "Latest News" },
-  { href: "/en/world", label: "World News" },
-  { href: "/en/reports", label: "Reports" },
-  { href: "/en/business", label: "Business" },
-  { href: "/en/sports", label: "Sports" },
-  { href: "/en/local", label: "Local" },
-  { href: "/en/gallery", label: "Gallery" },
-];
+
 
 export default function EnglishDesktopHeader() {
   const pathname = usePathname();
@@ -22,15 +15,7 @@ export default function EnglishDesktopHeader() {
     return null;
   }
 
-  const isActive = (href) => {
-    if (href === "/en") return false;
 
-    if (href === "/en/gallery") {
-      return pathname.startsWith("/en/gallery");
-    }
-
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
 
   return (
     <header className="english-global-desktop-header">
@@ -73,15 +58,7 @@ export default function EnglishDesktopHeader() {
 
       <nav className="english-global-nav">
         <div className="english-global-inner english-global-nav-inner">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={isActive(item.href) ? "active" : ""}
-            >
-              {item.label}
-            </a>
-          ))}
+          <EnglishCategoryNav active={pathname} />
         </div>
       </nav>
     </header>
