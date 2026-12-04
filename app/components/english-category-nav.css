@@ -1,0 +1,95 @@
+
+.kh-en-desktop-category {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.kh-en-category-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kh-en-category-toggle {
+  border: 0;
+  background: transparent;
+  color: #b58b43;
+  cursor: pointer;
+  padding: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kh-en-desktop-category > .kh-en-category-children {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 200px;
+  z-index: 99999;
+  display: none;
+  background: #ffffff;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-top: 2px solid #b58b43;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+.kh-en-desktop-category:hover > .kh-en-category-children,
+.kh-en-desktop-category:focus-within > .kh-en-category-children,
+.kh-en-desktop-category > .kh-en-category-children.is-expanded {
+  display: block;
+}
+
+.kh-en-category-children > a {
+  display: block !important;
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.kh-en-category-children > a:hover {
+  background: rgba(181, 139, 67, 0.1);
+  color: #b58b43;
+}
+
+.kh-en-mobile-category {
+  width: 100%;
+}
+
+.kh-en-mobile-category .kh-en-category-row {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.kh-en-mobile-category .kh-en-category-row > a {
+  flex: 1;
+}
+
+.kh-en-mobile-category > .kh-en-category-children {
+  display: none;
+  margin: 4px 0 10px 12px;
+  border-left: 2px solid #b58b43;
+}
+
+.kh-en-mobile-category > .kh-en-category-children.is-expanded {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  .kh-en-desktop-category > .kh-en-category-children {
+    background: #202020;
+    color: #eeeeee;
+  }
+}
+
+/* Match Khulaasaa English theme */
+html:not(.english-dim) .kh-en-desktop-category .kh-en-category-children { background: #ffffff; color: #171717; border-color: #dedbd5; border-top-color: #c89846; }
+html:not(.english-dim) .kh-en-category-children a { color: #171717; }
+html:not(.english-dim) .kh-en-category-children a:hover { background: #f5f1e9; color: #b57c20; }
+html.english-dim .kh-en-desktop-category .kh-en-category-children { background: #242424; color: #f5f5f5; border-color: #383838; border-top-color: #c89846; }
+html.english-dim .kh-en-category-children a { color: #f5f5f5; }
+html.english-dim .kh-en-category-children a:hover { background: #303030; color: #d6aa60; }

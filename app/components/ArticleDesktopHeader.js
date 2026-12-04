@@ -1,5 +1,9 @@
 "use client";
 
+import EnglishCategoryNav from "./EnglishCategoryNav";
+import "./english-category-nav.css";
+
+
 import { useEffect, useRef, useState } from "react";
 import MaldivesDateTime from "./MaldivesDateTime";
 
@@ -87,14 +91,7 @@ export default function ArticleDesktopHeader() {
 
       <nav className="article-desktop-nav">
         <div className="article-desktop-nav-inner">
-          <a href="/en">Home</a>
-          <a href="/en/latest-news">Latest News</a>
-          <a href="/en/world">World News</a>
-          <a href="/en/reports">Reports</a>
-          <a href="/en/business">Business</a>
-          <a href="/en/sports">Sports</a>
-          <a href="/en/local">Local</a>
-          <a href="/en/gallery">Gallery</a>
+          <EnglishCategoryNav />
         </div>
       </nav>
     </header>

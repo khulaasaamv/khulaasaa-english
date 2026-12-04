@@ -1,3 +1,5 @@
+import EnglishCategoryNav from "../components/EnglishCategoryNav";
+import "../components/english-category-nav.css";
 import EnglishDimToggle from "../components/EnglishDimToggle";
 import SiteFooter from "../components/SiteFooter";
 import MaldivesDateTime from "../components/MaldivesDateTime";
@@ -120,14 +122,7 @@ function Header() {
             <summary aria-label="Open sections">☰</summary>
 
             <nav>
-              <a href="/en">Home</a>
-              <a href="/en/latest-news">Latest News</a>
-              <a href="/en/world">World News</a>
-              <a href="/en/reports">Reports</a>
-              <a href="/en/business">Business</a>
-              <a href="/en/sports">Sports</a>
-              <a href="/en/local">Local</a>
-              <a href="/en/gallery">Gallery</a>
+              <EnglishCategoryNav mobile />
 
               <a
                 href="https://www.khulaasaa.com/"
@@ -171,15 +166,7 @@ function Header() {
         <div className="nav-border">
           <div className="container navigation">
             <nav className="desktop-nav">
-              {navItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={item.name === "Home" ? "active" : ""}
-                >
-                  {item.name}
-                </a>
-              ))}
+              <EnglishCategoryNav active="/en" />
             </nav>
           </div>
         </div>

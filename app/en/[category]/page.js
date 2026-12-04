@@ -1,7 +1,16 @@
+import EnglishCategoryNav from "../../components/EnglishCategoryNav";
+import "../../components/english-category-nav.css";
 import EnglishDimToggle from "../../components/EnglishDimToggle";
 import { notFound } from "next/navigation";
 import SiteFooter from "../../components/SiteFooter";
-import { getEnglishArticles } from "../../../lib/englishApi";
+import {
+  getEnglishArticles,
+  getEnglishArticlesBySlug
+} from "../../../lib/englishApi";
+
+import {
+  getEnglishCategories
+} from "../../../lib/englishCategories";
 
 const sections = {
   "latest-news": {
@@ -102,26 +111,43 @@ export function generateStaticParams() {
 export default async function CategoryPage({ params }) {
   const { category } = await params;
 
-  const section = sections[category];
 
-  if (!section) {
-    notFound();
+  let section = sections[category];
+  let sectionArticles = [];
+
+  if (category === "latest-news") {
+    sectionArticles = await getEnglishArticles(100);
+  } else {
+    const categories = await getEnglishCategories();
+
+    const allCategories = categories.flatMap(parent => [
+      parent,
+      ...(parent.children || [])
+    ]);
+
+    const selectedCategory = allCategories.find(item =>
+      item.href === `/en/${category}` ||
+      item.slug === category
+    );
+
+    if (!selectedCategory) {
+      notFound();
+    }
+
+    section = {
+      name: section?.name || selectedCategory.name,
+      aliases: []
+    };
+
+    sectionArticles = await getEnglishArticlesBySlug(
+      selectedCategory.slug,
+      100
+    );
+
+    if (sectionArticles === null) {
+      notFound();
+    }
   }
-
-  const articles = await getEnglishArticles(100);
-
-  const sectionArticles =
-    category === "latest-news"
-      ? articles
-      : articles.filter((article) => {
-          const articleCategories = (article.categories || []).map(
-            (item) => normalize(item.name)
-          );
-
-          return section.aliases.some((alias) =>
-            articleCategories.includes(normalize(alias))
-          );
-        });
 
   const lead = sectionArticles[0] || null;
   const remaining = sectionArticles.slice(1);
@@ -149,14 +175,7 @@ export default async function CategoryPage({ params }) {
     </summary>
 
     <nav>
-      <a href="/en">Home</a>
-      <a href="/en/latest-news">Latest News</a>
-      <a href="/en/world">World News</a>
-      <a href="/en/reports">Reports</a>
-      <a href="/en/business">Business</a>
-      <a href="/en/sports">Sports</a>
-      <a href="/en/local">Local</a>
-      <a href="/en/gallery">Gallery</a>
+      <EnglishCategoryNav mobile />
 
       <a
         href="https://www.khulaasaa.com/"
