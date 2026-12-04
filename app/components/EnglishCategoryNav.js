@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const DEFAULT_ITEMS = [
   { name: "Home", href: "/en" },
@@ -30,6 +30,28 @@ export default function EnglishCategoryNav({
 }) {
   const [items, setItems] = useState(DEFAULT_ITEMS);
   const [expanded, setExpanded] = useState(null);
+  const blocked = useRef(null);
+
+  function closeMenu(href) {
+    blocked.current = href;
+    setExpanded(null);
+  }
+
+  useEffect(() => {
+    function dismiss(e) {
+      if (e.type === "keydown" && e.key !== "Escape") return;
+      if (e.type === "pointerdown" && e.target.closest(".kh-en-desktop-category, .kh-en-mobile-category")) return;
+      setExpanded(null);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, []);
+
+  useEffect(() => { setExpanded(null); }, [active]);
 
   useEffect(() => {
     let live = true;
@@ -160,7 +182,7 @@ export default function EnglishCategoryNav({
           }`}
         >
           {children.map(child => (
-            <a key={child.id} href={child.href}>
+            <a key={child.id} href={child.href} onClick={() => closeMenu(item.href)}>
               {child.name}
             </a>
           ))}
