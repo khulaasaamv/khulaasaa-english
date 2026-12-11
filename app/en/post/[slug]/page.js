@@ -19,17 +19,25 @@ const SITE = "https://www.khulaasaa.com";
 const LOGO = SITE + "/assets/img/khulaasaa.png";
 
 function imageUrl(story) {
-  const value = story.image || story.main_image || story.thumbnail;
-  if (!value) return undefined;
-  try {
-    const url = new URL(value, SITE);
-    return ["https:", "http:"].includes(url.protocol) ? url.href : undefined;
-  } catch { return undefined; }
+  for (const value of [story.main_image, story.image, story.thumbnail]) {
+    if (typeof value !== "string" || !value.trim()) continue;
+    try {
+      const url = new URL(value.trim(), SITE);
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
+      if (url.hostname === "khulaasaa.sgp1.digitaloceanspaces.com") url.hostname = "khulaasaa.sgp1.cdn.digitaloceanspaces.com";
+      if (url.origin === SITE && /^\/assets\/img\/(?:logo|khulaasaa)\./i.test(url.pathname)) continue;
+      url.hash = "";
+      return url.href;
+    } catch {}
+  }
+  return undefined;
 }
 
 function validDate(value) {
-  if (!value) return undefined;
-  const date = new Date(value);
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  const raw = value.trim();
+  const normalized = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(raw) ? raw.replace(" ", "T") + "+05:00" : raw;
+  const date = new Date(normalized);
   return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
 }
 
@@ -75,7 +83,7 @@ export async function generateMetadata({ params }) {
       locale: "en_MV",
       type: "article",
       publishedTime: validDate(story.published_at),
-      modifiedTime: validDate(story.updated_at),
+      modifiedTime: validDate(story.updated_at) || validDate(story.published_at),
       authors: [story.author || "Khulaasaa"],
       section: story.categories?.[0]?.name,
       images: image ? [{ url: image, alt: story.title }] : [],
@@ -91,11 +99,13 @@ export async function generateMetadata({ params }) {
 }
 
 function StoryVisual({ story }) {
-  if (story.image) {
+  const image = imageUrl(story);
+  if (image) {
     return (
       <img
-        src={story.image}
-        alt={story.title}
+        src={image}
+        alt={story.image_caption || story.title}
+        fetchPriority="high"
         className="article-cover-image"
       />
     );
@@ -129,7 +139,7 @@ export default async function ArticlePage({ params }) {
     inLanguage: "en",
     image: imageUrl(story) ? [imageUrl(story)] : undefined,
     datePublished: validDate(story.published_at),
-    dateModified: validDate(story.updated_at),
+    dateModified: validDate(story.updated_at) || validDate(story.published_at),
     author: { "@type": story.author && story.author !== "Khulaasaa" ? "Person" : "Organization", name: story.author || "Khulaasaa" },
     publisher: { "@type": "NewsMediaOrganization", "@id": SITE + "/#publisher", name: "Khulaasaa", url: SITE, logo: { "@type": "ImageObject", url: LOGO } },
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
