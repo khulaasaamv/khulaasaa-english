@@ -5,6 +5,12 @@ import SiteFooter from "../components/SiteFooter";
 import MaldivesDateTime from "../components/MaldivesDateTime";
 import { getEnglishArticles } from "../../lib/englishApi";
 
+export const metadata = {
+  title: { absolute: "Maldives News, Latest Updates and Breaking News | Khulaasaa" },
+  description: "Read the latest Maldives news in English, including politics, business, tourism, weather, sports and international developments.",
+  alternates: { canonical: "/en", languages: { en: "/en", dv: "/" } },
+  openGraph: { type: "website", locale: "en_MV", siteName: "Khulaasaa", url: "/en", title: "Maldives News | Khulaasaa", description: "Latest Maldives news and breaking updates in English." },
+};
 const EDITORS_PICK_IDS = [
   16597,
   16581,

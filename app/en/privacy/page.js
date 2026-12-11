@@ -37,3 +37,5 @@ export default function PrivacyPage() {
 }
 
 
+
+export const metadata = {"title":"Privacy Policy","description":"Privacy information for readers of Khulaasaa.","alternates":{"canonical":"/en/privacy"}};

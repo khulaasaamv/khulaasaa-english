@@ -38,3 +38,5 @@ export default function TermsPage() {
 }
 
 
+
+export const metadata = {"title":"Terms of Use","description":"Terms of use for the Khulaasaa website.","alternates":{"canonical":"/en/terms"}};

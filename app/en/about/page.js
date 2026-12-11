@@ -12,8 +12,7 @@ export default function AboutPage() {
 
           <div className="info-content">
             <p className="info-intro">
-              We are committed to informing, engaging and empowering readers
-              with diverse, reliable and unbiased content.
+              Khulaasaa is a Maldivian digital news platform operated by Khulaasaa Media Private Limited, publishing news in Dhivehi and English.
             </p>
 
             <p>
@@ -21,6 +20,8 @@ export default function AboutPage() {
               the Maldives' trusted source for news and insights.
             </p>
 
+            <h2>Editorial accountability</h2>
+            <p><a href="https://www.khulaasaa.com/code-of-ethics">Code of Ethics</a> · <a href="https://www.khulaasaa.com/editorial-standards">Editorial Standards</a> · <a href="https://www.khulaasaa.com/contact">Contact and corrections</a></p>
             <h2>Contact</h2>
 
             <p>
@@ -46,3 +47,5 @@ export default function AboutPage() {
 }
 
 
+
+export const metadata = {"title":"About Khulaasaa","description":"Learn about Khulaasaa Media Private Limited, its news coverage and how to contact the newsroom.","alternates":{"canonical":"/en/about"}};

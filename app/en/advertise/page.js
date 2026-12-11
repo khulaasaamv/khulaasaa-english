@@ -43,3 +43,5 @@ export default function AdvertisePage() {
 }
 
 
+
+export const metadata = {"title":"Advertise with Khulaasaa","description":"Contact Khulaasaa for advertising, sponsorship and media partnerships.","alternates":{"canonical":"/en/advertise"}};

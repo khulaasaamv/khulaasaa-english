@@ -16,17 +16,17 @@ export default function EditorialPolicyPage() {
             </p>
 
             <p>
-              The complete English editorial policy is being prepared.
-              For the currently published information, please refer to
-              the main Khulaasaa website.
+              Our published policies cover verification, fairness, right of reply, corrections, source attribution and editorial accountability.
             </p>
 
             <a
               className="info-external-link"
-              href="https://www.khulaasaa.com/"
+              href="https://www.khulaasaa.com/editorial-standards"
             >
-              Visit Khulaasaa ↗
+              Read Editorial Standards ↗
             </a>
+            <p><a href="https://www.khulaasaa.com/code-of-ethics">Read our Code of Ethics</a></p>
+            <p>For corrections or complaints, <a href="https://www.khulaasaa.com/contact">contact the newsroom</a>.</p>
           </div>
         </div>
       </main>
@@ -37,3 +37,5 @@ export default function EditorialPolicyPage() {
 }
 
 
+
+export const metadata = {"title":"Editorial Policy","description":"Read Khulaasaa's published editorial standards, code of ethics and corrections contact information.","alternates":{"canonical":"/en/editorial-policy"}};
