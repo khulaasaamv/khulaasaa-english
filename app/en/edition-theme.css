@@ -137,3 +137,40 @@ html:is(:not(.english-dim),.english-dim) body .kh-en-category-children a:hover {
     padding-top: 8px !important;
   }
 }
+
+/* Shared footer palette: preserve branded social icons and accessible contrast. */
+html body footer.site-footer.simple-footer {
+  background: var(--kh-paper) !important;
+  color: var(--kh-text) !important;
+  border-color: var(--kh-border) !important;
+}
+html body .simple-footer .simple-footer-inner {
+  background: transparent !important;
+}
+html body .simple-footer .simple-footer-divider {
+  background: var(--kh-border) !important;
+}
+html body .simple-footer :is(.footer-follow h3,.footer-contacts a,.footer-policy-links button,.footer-policy-links a) {
+  color: var(--kh-text) !important;
+}
+html body .simple-footer :is(.footer-contacts p,.footer-contacts strong,.footer-copyright) {
+  color: var(--kh-muted) !important;
+  opacity: 1 !important;
+}
+html body .simple-footer :is(.footer-contacts a,.footer-policy-links button,.footer-policy-links a):is(:hover,:focus-visible) {
+  color: var(--kh-gold-dark) !important;
+}
+html body .simple-footer :is(.policy-modal,.policy-modal-header,.policy-modal-content) {
+  background-color: var(--kh-paper) !important;
+  color: var(--kh-text) !important;
+  border-color: var(--kh-border) !important;
+}
+html body .simple-footer :is(.policy-modal-header h2,.policy-modal-content p,.policy-modal-close) {
+  color: var(--kh-text) !important;
+}
+html body .simple-footer .policy-modal-content a {
+  color: var(--kh-gold-dark) !important;
+}
+html.english-dim body .simple-footer .footer-social-row img {
+  filter: none !important;
+}
