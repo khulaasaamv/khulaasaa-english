@@ -2,19 +2,32 @@ import EnglishCategoryNav from "../../components/EnglishCategoryNav";
 import "../../components/english-category-nav.css";
 import EnglishDimToggle from "../../components/EnglishDimToggle";
 import { cache } from "react";
-import { topics, topicArticles } from "../../../lib/englishTopics";
+import { topics } from "../../../lib/englishTopics";
 import { notFound } from "next/navigation";
 import SiteFooter from "../../components/SiteFooter";
 import {
   getEnglishArticles,
-  getEnglishArticlesBySlug
+  getEnglishArticlesBySlug,
+  getEnglishTopicArchive
 } from "../../../lib/englishApi";
 
 import {
   getEnglishCategories
 } from "../../../lib/englishCategories";
 
-const getTopicStories = cache(async slug => topicArticles(slug, await getEnglishArticles(100)));
+const getTopicStories = cache(async (slug, page) => {
+  const result = await getEnglishTopicArchive(slug, page);
+  if (result === null) notFound();
+  return result;
+});
+const isTopic = slug => Object.hasOwn(topics, slug);
+function topicPage(params) {
+  const raw = params?.page;
+  if (raw === undefined) return 1;
+  if (typeof raw !== "string" || !/^[1-9]\d{0,4}$/.test(raw) || Number(raw)>10000) notFound();
+  return Number(raw);
+}
+const topicHref = (slug,page) => "/en/"+slug+(page>1?"?page="+page:"");
 
 const sections = {
   "latest-news": {
@@ -106,13 +119,15 @@ function formatPublished(value) {
   }).format(date);
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { category } = await params;
-  const topic = topics[category];
-  if (topic) {
-    const stories = await getTopicStories(category);
-    const url = "/en/" + category;
-    return { title: topic.name + " News", description: topic.description, alternates: { canonical: url }, ...(stories.length ? {} : { robots: { index: false, follow: true } }), openGraph: { type: "website", locale: "en_MV", url, title: topic.name + " News", description: topic.description } };
+  if (isTopic(category)) {
+    const topic = topics[category];
+    const page = topicPage(await searchParams);
+    const archive = await getTopicStories(category,page);
+    const url = topicHref(category,page);
+    const title = topic.name + " News" + (page>1?" – Page "+page:"");
+    return { title, description: topic.description + (page>1?" Browse archive page "+page+".":""), alternates: { canonical: url }, ...(archive.data.length ? {} : { robots: { index: false, follow: true, googleBot:{index:false,follow:true} } }), openGraph: { type: "website", locale: "en_MV", url, title, description: topic.description } };
   }
   let name = sections[category]?.name;
   if (!name) {
@@ -136,16 +151,18 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function CategoryPage({ params }) {
+export default async function CategoryPage({ params, searchParams }) {
   const { category } = await params;
 
 
   let section = sections[category];
   let sectionArticles = [];
+  let archive = null;
 
-  if (topics[category]) {
+  if (isTopic(category)) {
     section = topics[category];
-    sectionArticles = await getTopicStories(category);
+    archive = await getTopicStories(category,topicPage(await searchParams));
+    sectionArticles = archive.data;
   } else if (category === "latest-news") {
     sectionArticles = await getEnglishArticles(100);
   } else {
@@ -229,7 +246,7 @@ export default async function CategoryPage({ params }) {
               </h1>
             </div>
           </header>
-          {topics[category] && <p style={{margin:"0 0 24px",lineHeight:1.6}}>{topics[category].description} Showing relevant stories from our most recent English coverage. {category === "weather" && <a href="/live/weather">Visit the live weather centre</a>}</p>}
+          {isTopic(category) && <p style={{margin:"0 0 24px",lineHeight:1.6}}>{topics[category].description} Browse relevant stories from our published English archive. {category === "weather" && <a href="/live/weather">Visit the live weather centre</a>}</p>}
 
           {lead ? (
             <>
@@ -317,10 +334,15 @@ export default async function CategoryPage({ params }) {
             <section className="category-empty">
               <h2>No stories published in {section.name} yet.</h2>
               <p>
-                {topics[category] ? "Relevant recent stories will appear here when available." : "Stories will appear here automatically when English articles are published under this section."}
+                {isTopic(category) ? "Relevant stories will appear here when available." : "Stories will appear here automatically when English articles are published under this section."}
               </p>
             </section>
           )}
+          {archive && archive.total>0 && <nav aria-label="Archive pagination" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:16,padding:"24px 0"}}>
+            {archive.page>1 && <a href={topicHref(category,archive.page-1)} rel="prev">← Newer stories</a>}
+            <span>Page {archive.page} of {archive.last_page} · {archive.total} stories</span>
+            {archive.page<archive.last_page && <a href={topicHref(category,archive.page+1)} rel="next">Older stories →</a>}
+          </nav>}
 
         </div>
       </main>
