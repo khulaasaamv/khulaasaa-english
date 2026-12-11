@@ -203,7 +203,7 @@ export default async function ArticlePage({ params }) {
           </header>
 
           <ArticleBackLink />
-          {dhivehiVersion && <p><a href={dhivehiVersion} hrefLang="dv" lang="dv" dir="rtl">ދިވެހި އަޚްބާރު</a></p>}
+          {dhivehiVersion && <p><a href={dhivehiVersion} hrefLang="dv" lang="en" dir="ltr">Dhivehi version</a></p>}
 
           <article className="article-main">
 
