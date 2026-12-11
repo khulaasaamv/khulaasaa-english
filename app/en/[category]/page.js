@@ -102,6 +102,24 @@ function formatPublished(value) {
   }).format(date);
 }
 
+export async function generateMetadata({ params }) {
+  const { category } = await params;
+  let name = sections[category]?.name;
+  if (!name) {
+    const categories = await getEnglishCategories();
+    const found = categories.flatMap(parent => [parent, ...(parent.children || [])]).find(item => item.slug === category || item.href === "/en/" + category);
+    if (!found) notFound();
+    name = found.name;
+  }
+  const url = "/en/" + encodeURIComponent(category);
+  return {
+    title: name + " | Maldives News",
+    description: "Latest " + name.toLowerCase() + " stories and updates from Khulaasaa in English.",
+    alternates: { canonical: url },
+    openGraph: { type: "website", locale: "en_MV", siteName: "Khulaasaa", url, title: name + " | Khulaasaa" },
+  };
+}
+
 export function generateStaticParams() {
   return Object.keys(sections).map((category) => ({
     category,
