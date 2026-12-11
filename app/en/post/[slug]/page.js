@@ -202,8 +202,14 @@ export default async function ArticlePage({ params }) {
             </div>
           </header>
 
-          <ArticleBackLink />
-          {dhivehiVersion && <p><a href={dhivehiVersion} hrefLang="dv" lang="en" dir="ltr">Dhivehi version</a></p>}
+          <nav className="article-navigation" aria-label="Article navigation">
+            <ArticleBackLink />
+            {dhivehiVersion && (
+              <a className="article-language-link" href={dhivehiVersion} hrefLang="dv" lang="en" dir="ltr">
+                Dhivehi version <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </nav>
 
           <article className="article-main">
 
