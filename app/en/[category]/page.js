@@ -145,11 +145,8 @@ export async function generateMetadata({ params, searchParams }) {
   };
 }
 
-export function generateStaticParams() {
-  return Object.keys(sections).map((category) => ({
-    category,
-  }));
-}
+// Topic pagination uses request searchParams; render on demand and cache API reads.
+export const dynamic = 'force-dynamic';
 
 export default async function CategoryPage({ params, searchParams }) {
   const { category } = await params;
