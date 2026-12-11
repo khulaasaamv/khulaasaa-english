@@ -1,3 +1,4 @@
+import { cache } from "react";
 import EnglishDimToggle from "../../../components/EnglishDimToggle";
 import { notFound } from "next/navigation";
 import SiteFooter from "../../../components/SiteFooter";
@@ -32,6 +33,19 @@ function validDate(value) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
 }
 
+const getDhivehiVersion = cache(async (englishId) => {
+  const id = String(englishId ?? "");
+  if (!/^[1-9]\d*$/.test(id)) return null;
+  try {
+    const res = await fetch("https://alpha.khulaasaa.com/api/seo/translation/en/" + id, { next: { revalidate: 60 }, signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return null;
+    const pair = await res.json();
+    const dv = String(pair.dv ?? "");
+    if (String(pair.en ?? "") !== id || !/^[1-9]\d*$/.test(dv) || dv === id) return null;
+    return SITE + "/post/" + dv;
+  } catch { return null; }
+});
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const story = await getEnglishArticle(slug);
@@ -41,6 +55,7 @@ export async function generateMetadata({ params }) {
   }
 
   const image = imageUrl(story);
+  const dhivehiVersion = await getDhivehiVersion(story.id);
 
   const url =
     `https://www.khulaasaa.com/en/post/${story.id}`;
@@ -50,7 +65,7 @@ export async function generateMetadata({ params }) {
     description:
       story.summary || "Khulaasaa English",
     authors: [{ name: story.author || "Khulaasaa" }],
-    alternates: { canonical: url },
+    alternates: { canonical: url, ...(dhivehiVersion ? { languages: { en: url, dv: dhivehiVersion } } : {}) },
     openGraph: {
       title: story.title,
       description:
@@ -120,7 +135,7 @@ export default async function ArticlePage({ params }) {
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     articleSection: story.categories?.[0]?.name,
   };
-  const allArticles = await getEnglishArticles(20).catch(() => []);
+  const [allArticles, dhivehiVersion] = await Promise.all([getEnglishArticles(20).catch(() => []), getDhivehiVersion(story.id)]);
 
   const primaryCategory =
     story.categories?.[0]?.name || "News";
@@ -188,6 +203,7 @@ export default async function ArticlePage({ params }) {
           </header>
 
           <ArticleBackLink />
+          {dhivehiVersion && <p><a href={dhivehiVersion} hrefLang="dv" lang="dv" dir="rtl">ދިވެހި އަޚްބާރު</a></p>}
 
           <article className="article-main">
 
