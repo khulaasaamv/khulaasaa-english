@@ -59,7 +59,7 @@ export default function EnglishCategoryNav({
     async function loadCategories() {
       try {
         const response = await fetch(
-          "https://alpha.khulaasaa.com/api/english/categories?include_subcategories=1"
+          "/en/api/categories"
         );
 
         if (!response.ok) return;
