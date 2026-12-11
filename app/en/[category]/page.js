@@ -1,6 +1,8 @@
 import EnglishCategoryNav from "../../components/EnglishCategoryNav";
 import "../../components/english-category-nav.css";
 import EnglishDimToggle from "../../components/EnglishDimToggle";
+import { cache } from "react";
+import { topics, topicArticles } from "../../../lib/englishTopics";
 import { notFound } from "next/navigation";
 import SiteFooter from "../../components/SiteFooter";
 import {
@@ -11,6 +13,8 @@ import {
 import {
   getEnglishCategories
 } from "../../../lib/englishCategories";
+
+const getTopicStories = cache(async slug => topicArticles(slug, await getEnglishArticles(100)));
 
 const sections = {
   "latest-news": {
@@ -104,6 +108,12 @@ function formatPublished(value) {
 
 export async function generateMetadata({ params }) {
   const { category } = await params;
+  const topic = topics[category];
+  if (topic) {
+    const stories = await getTopicStories(category);
+    const url = "/en/" + category;
+    return { title: topic.name + " News", description: topic.description, alternates: { canonical: url }, ...(stories.length ? {} : { robots: { index: false, follow: true } }), openGraph: { type: "website", locale: "en_MV", url, title: topic.name + " News", description: topic.description } };
+  }
   let name = sections[category]?.name;
   if (!name) {
     const categories = await getEnglishCategories();
@@ -113,7 +123,7 @@ export async function generateMetadata({ params }) {
   }
   const url = "/en/" + encodeURIComponent(category);
   return {
-    title: name + " | Maldives News",
+    title: ["politics","housing","economy"].includes(category) ? "Maldives " + name + " News" : name + " | Maldives News",
     description: "Latest " + name.toLowerCase() + " stories and updates from Khulaasaa in English.",
     alternates: { canonical: url },
     openGraph: { type: "website", locale: "en_MV", siteName: "Khulaasaa", url, title: name + " | Khulaasaa" },
@@ -133,7 +143,10 @@ export default async function CategoryPage({ params }) {
   let section = sections[category];
   let sectionArticles = [];
 
-  if (category === "latest-news") {
+  if (topics[category]) {
+    section = topics[category];
+    sectionArticles = await getTopicStories(category);
+  } else if (category === "latest-news") {
     sectionArticles = await getEnglishArticles(100);
   } else {
     const categories = await getEnglishCategories();
@@ -216,6 +229,7 @@ export default async function CategoryPage({ params }) {
               </h1>
             </div>
           </header>
+          {topics[category] && <p style={{margin:"0 0 24px",lineHeight:1.6}}>{topics[category].description} Showing relevant stories from our most recent English coverage. {category === "weather" && <a href="/live/weather">Visit the live weather centre</a>}</p>}
 
           {lead ? (
             <>
@@ -303,8 +317,7 @@ export default async function CategoryPage({ params }) {
             <section className="category-empty">
               <h2>No stories published in {section.name} yet.</h2>
               <p>
-                Stories will appear here automatically when English
-                articles are published under this section.
+                {topics[category] ? "Relevant recent stories will appear here when available." : "Stories will appear here automatically when English articles are published under this section."}
               </p>
             </section>
           )}

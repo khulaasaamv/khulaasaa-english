@@ -566,6 +566,10 @@ export default async function EnglishHome() {
             )}
           </section>
 
+          <section className="kh-home-section" aria-label="Maldives news topics">
+            <div className="kh-home-section-header"><h2>Explore Maldives news</h2></div>
+            <nav style={{display:"flex",flexWrap:"wrap",gap:"12px",padding:"8px 0 16px"}}>{[["weather","Weather"],["tourism","Tourism"],["politics","Politics"],["housing","Housing"],["economy","Economy"],["aviation","Aviation"]].map(([slug,name]) => <a key={slug} href={"/en/"+slug} style={{border:"1px solid currentColor",borderRadius:6,padding:"7px 12px"}}>{name}</a>)}</nav>
+          </section>
           <NewsSection
             title="Local"
             articles={local}
