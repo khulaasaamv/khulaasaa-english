@@ -20,8 +20,14 @@ export default function AboutPage() {
               the Maldives' trusted source for news and insights.
             </p>
 
+            <h2>Publisher and coverage</h2>
+            <p>Khulaasaa Media Private Limited operates the Khulaasaa news platform in the Maldives. Our published reporting covers local affairs, politics, business, sports, weather and international developments.</p>
+            <p><a href="https://www.khulaasaa.com/">Dhivehi edition</a> · <a href="/en/latest-news">English edition</a> · <a href="https://www.khulaasaa.com/authors">Published Dhivehi bylines and reporting archives</a></p>
             <h2>Editorial accountability</h2>
             <p><a href="https://www.khulaasaa.com/code-of-ethics">Code of Ethics</a> · <a href="https://www.khulaasaa.com/editorial-standards">Editorial Standards</a> · <a href="https://www.khulaasaa.com/contact">Contact and corrections</a></p>
+            <p>For a correction or clarification, include the original article URL, the specific point you believe is inaccurate and any supporting evidence when contacting the newsroom. Read our editorial standards for our approach to corrections and updates.</p>
+            <h2>Attribution and media inquiries</h2>
+            <p>When referring to Khulaasaa reporting, please identify the publication and link to the original article. For permission to reproduce material, advertising or media partnerships, contact <a href="mailto:marketing@khulaasaa.com">marketing@khulaasaa.com</a>.</p>
             <h2>Contact</h2>
 
             <p>
