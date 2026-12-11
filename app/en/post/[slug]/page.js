@@ -14,21 +14,33 @@ import {
   getEnglishArticles,
 } from "../../../../lib/englishApi";
 
+const SITE = "https://www.khulaasaa.com";
+const LOGO = SITE + "/assets/img/khulaasaa.png";
+
+function imageUrl(story) {
+  const value = story.image || story.main_image || story.thumbnail;
+  if (!value) return undefined;
+  try {
+    const url = new URL(value, SITE);
+    return ["https:", "http:"].includes(url.protocol) ? url.href : undefined;
+  } catch { return undefined; }
+}
+
+function validDate(value) {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const story = await getEnglishArticle(slug);
 
   if (!story) {
-    return {
-      title: "Khulaasaa English",
-    };
+    notFound();
   }
 
-  const image =
-    story.image ||
-    story.main_image ||
-    story.thumbnail ||
-    "https://khulaasaa-english.vercel.app/logo.png";
+  const image = imageUrl(story);
 
   const url =
     `https://www.khulaasaa.com/en/post/${story.id}`;
@@ -37,31 +49,28 @@ export async function generateMetadata({ params }) {
     title: story.title,
     description:
       story.summary || "Khulaasaa English",
-    alternates: {
-      canonical: url,
-    },
+    authors: [{ name: story.author || "Khulaasaa" }],
+    alternates: { canonical: url },
     openGraph: {
       title: story.title,
       description:
         story.summary || "Khulaasaa English",
       url,
-      siteName: "Khulaasaa English",
+      siteName: "Khulaasaa",
+      locale: "en_MV",
       type: "article",
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: story.title,
-        },
-      ],
+      publishedTime: validDate(story.published_at),
+      modifiedTime: validDate(story.updated_at),
+      authors: [story.author || "Khulaasaa"],
+      section: story.categories?.[0]?.name,
+      images: image ? [{ url: image, alt: story.title }] : [],
     },
     twitter: {
       card: "summary_large_image",
       title: story.title,
       description:
         story.summary || "Khulaasaa English",
-      images: [image],
+      images: image ? [image] : [],
     },
   };
 }
@@ -96,7 +105,22 @@ export default async function ArticlePage({ params }) {
     notFound();
   }
 
-  const allArticles = await getEnglishArticles(20);
+  const canonical = SITE + "/en/post/" + story.id;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: story.title,
+    description: story.summary || undefined,
+    inLanguage: "en",
+    image: imageUrl(story) ? [imageUrl(story)] : undefined,
+    datePublished: validDate(story.published_at),
+    dateModified: validDate(story.updated_at),
+    author: { "@type": story.author && story.author !== "Khulaasaa" ? "Person" : "Organization", name: story.author || "Khulaasaa" },
+    publisher: { "@type": "NewsMediaOrganization", "@id": SITE + "/#publisher", name: "Khulaasaa", url: SITE, logo: { "@type": "ImageObject", url: LOGO } },
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+    articleSection: story.categories?.[0]?.name,
+  };
+  const allArticles = await getEnglishArticles(20).catch(() => []);
 
   const primaryCategory =
     story.categories?.[0]?.name || "News";
@@ -114,6 +138,7 @@ export default async function ArticlePage({ params }) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <ArticleDesktopHeader />
       <main className="article-page">
         <div className="container article-container">
