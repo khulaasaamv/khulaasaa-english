@@ -205,3 +205,4 @@ export default async function GalleryPage() {
     </>
   );
 }
+export const metadata = {"title":"Photo Gallery","description":"Explore news photography and photo galleries from the Maldives.","alternates":{"canonical":"/en/gallery"}};
